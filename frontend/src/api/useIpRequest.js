@@ -2,7 +2,7 @@ import { useState } from "react";
 import { fetchLookup, fetchMyIp } from "./ipApi.js";
 
 // IP request
-export function useIpRequest() {
+export function useIpRequest(onLookup = () => {}) {
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -15,6 +15,7 @@ export function useIpRequest() {
     try {
       const jsonData = await getData();
       setData(jsonData);
+      onLookup(jsonData);
     } catch (err) {
       setError(err.message);
     }
