@@ -30,3 +30,8 @@ export function fetchMyIp() {
 export function fetchLookup(query) {
   return fetchFromBackend("/api/lookup?q=" + encodeURIComponent(query));
 }
+
+// Fetch subnet
+export function fetchSubnetDetails(cidr) {
+  return fetchFromBackend("/api/subnet?cidr=" + encodeURIComponent(cidr));
+}
