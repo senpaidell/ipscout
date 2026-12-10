@@ -14,3 +14,14 @@ export function buildIpDetails(data) {
     { label: "Coordinates", value: get("latitude") + ", " + get("longitude") },
   ];
 }
+
+// Coordinates check
+export function hasCoordinates(data) {
+  return Number.isFinite(data.latitude) && Number.isFinite(data.longitude);
+}
+
+// Place label
+export function buildPlaceLabel(data) {
+  const parts = [data.city, data.country_name].filter(Boolean);
+  return parts.length > 0 ? parts.join(", ") : data.ip;
+}

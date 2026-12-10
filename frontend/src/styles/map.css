@@ -1,0 +1,15 @@
+.ip-map { position: relative; z-index: 0; isolation: isolate; height: 380px; border-radius: var(--radius-card); background: var(--color-surface); overflow: hidden; }
+.ip-map-skeleton { height: 380px; border-radius: var(--radius-card); }
+
+.map-pin { background: none; border: 0; }
+.map-pin-dot {
+  position: absolute; left: 3px; top: 0; width: 22px; height: 22px;
+  border: 3px solid var(--color-text); border-radius: 50% 50% 50% 0;
+  background: var(--color-accent); transform: rotate(-45deg);
+}
+
+.ip-map .leaflet-popup-content { font-family: var(--font-sans); font-weight: 600; }
+
+@media (max-width: 720px) {
+  .ip-map, .ip-map-skeleton { height: 280px; }
+}
