@@ -4,7 +4,7 @@ import IpResultsSkeleton from "../components/IpResultsSkeleton.jsx";
 
 // Home page
 export default function MyIpView() {
-  const { data, error, isLoading, loadIp } = useIpRequest();
+  const { data, error, isLoading, loadMyIp } = useIpRequest();
   const isIdle = !data && !isLoading;
 
   return (
@@ -12,11 +12,11 @@ export default function MyIpView() {
       <section className={isIdle ? "hero hero-centered" : "hero"}>
         <h1 className="hero-title">{isIdle ? "Ready to know your IP?" : "Your public IP"}</h1>
         <p className="hero-subline">Public IP lookup for network technicians</p>
-        {isIdle && <button className="action-pill" onClick={() => loadIp()}>Go</button>}
+        {isIdle && <button className="action-pill" onClick={loadMyIp}>Go</button>}
         {isIdle && error && <p className="error-message" role="alert">{error}</p>}
       </section>
       {isLoading && <IpResultsSkeleton />}
-      {data && <IpResults data={data} onAgain={() => loadIp()} />}
+      {data && <IpResults data={data} onAgain={loadMyIp} />}
     </>
   );
 }
