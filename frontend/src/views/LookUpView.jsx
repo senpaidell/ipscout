@@ -5,9 +5,9 @@ import IpResultsSkeleton from "../components/IpResultsSkeleton.jsx";
 import SampleIps from "../components/SampleIps.jsx";
 
 // Look Up page
-export default function LookUpView() {
+export default function LookUpView({ onLookup }) {
   const [input, setInput] = useState("");
-  const { data, error, isLoading, loadLookup } = useIpRequest();
+  const { data, error, isLoading, loadLookup } = useIpRequest(onLookup);
 
   // Submit lookup
   function submitLookup(event) {
