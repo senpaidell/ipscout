@@ -2,6 +2,7 @@ from flask import Flask, request
 from ip_api import fetch_ip_info
 from ip_checker import is_valid_ip
 from domain_lookup import is_valid_domain
+from subnet_calc import is_valid_subnet, build_subnet_details
 from replies import build_reply, build_ip_reply, build_domain_reply
 
 app = Flask(__name__)
@@ -24,6 +25,14 @@ def get_lookup():
         return build_domain_reply(query)
     return build_reply(None, "'" + query + "' is not a valid IP address or domain name.")
 
+
+# Subnet route
+@app.route("/api/subnet")
+def get_subnet_details():
+    cidr = request.args.get("cidr", "").strip()
+    if not is_valid_subnet(cidr):
+        return build_reply(None, "'" + cidr + "' is not a valid subnet. Use a form like 192.168.1.0/24.")
+    return build_reply(build_subnet_details(cidr), "")
 
 
 if __name__ == "__main__":
