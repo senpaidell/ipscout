@@ -1,4 +1,5 @@
 import HistoryItem from "../components/HistoryItem.jsx";
+import { buildCsv, downloadCsv } from "../utils/csvExport.js";
 
 // History page
 export default function HistoryView({ history, onClear }) {
@@ -17,7 +18,8 @@ export default function HistoryView({ history, onClear }) {
             ))}
           </div>
           <div className="history-actions">
-            <button className="action-pill" onClick={onClear}>Clear</button>
+            <button className="action-pill" onClick={() => downloadCsv(buildCsv(history), "ipscout_history.csv")}>Export CSV</button>
+            <button className="action-pill action-pill-quiet" onClick={onClear}>Clear</button>
           </div>
         </section>
       )}
