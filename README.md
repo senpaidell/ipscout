@@ -129,11 +129,8 @@ ipscout/
 │       ├── utils/         ← Small helpers (+ their .test.js tests)
 │       └── styles/        ← CSS (tokens.css holds the colors and sizes)
 │
-├── .github/workflows/
-│   └── ci.yml             ← CI/CD: GitHub Actions pipeline
-│
-├── api/index.py           ← Deploy: Vercel entry point for the backend
-└── vercel.json            ← Deploy: Vercel build and routing settings
+└── .github/workflows/
+    └── ci.yml             ← CI/CD: GitHub Actions pipeline
 ```
 
 ### Backend (Python, project root)
@@ -175,34 +172,3 @@ Problems come back as `{"error": "..."}`, and the web app shows that message in 
 | Branch protection on `main` (GitHub **Settings → Branches**) | A pull request can only be merged when both jobs pass |
 
 See the results in the repo's **Actions** tab, or at the bottom of any pull request.
-
----
-
-## How we work with Git
-1. Update your copy: `git checkout main` then `git pull`.
-2. Make a branch for your feature: `git checkout -b feature/your-feature-name`.
-3. Commit and push: `git push -u origin feature/your-feature-name`.
-4. Open a pull request into `main` on GitHub.
-5. Wait for both CI checks to turn green, then merge.
-
----
-
-## Deploying on Vercel
-Vercel builds the React app and runs the Flask backend as a Python function, all under one link.
-- `vercel.json` installs and builds `frontend`, serves `frontend/dist`, and sends every `/api/...` request to the backend.
-- `api/index.py` hands Vercel the Flask `app` from `server.py`. Vercel installs `requirements.txt` for it.
-- On Vercel, `/api/ip` looks up the visitor's IP (from the `X-Real-IP` header), not the server's.
-
-Setup: import the repo into Vercel, leave **Settings → Build and Deployment → Root Directory** empty (the repository root), and deploy. Every push to `main` redeploys the live link, and every pull request gets its own preview link.
-
-All visitors share ipapi.co's free daily limit, because every request comes from Vercel's servers.
-
-## Known limitation
-ipapi.co returns the address your connection uses to reach it: IPv6 if your network supports it, otherwise IPv4. It cannot return both in one request. The version shown in the results tells you which one you got.
-
-## How to extend
-- **New field from the API:** add a row in `buildIpDetails()` in `frontend/src/utils/ipDetails.js`. See the [ipapi.co docs](https://ipapi.co/api/) for the fields.
-- **New backend route:** add a verb-named function with `@app.route` in `server.py`, and a matching `fetch...` function in `frontend/src/api/ipApi.js`.
-- **Colors and sizes:** change `frontend/src/styles/tokens.css`. The logo's colors are in `frontend/public/logo.svg`.
-- **Code rules:** files of about 50 lines, one title comment per function, function names that start with a verb, and a short red error message instead of a crash.
-- **Future ideas:** see `BACKLOG.md`.
