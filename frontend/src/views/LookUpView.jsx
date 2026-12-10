@@ -24,9 +24,9 @@ export default function LookUpView() {
   return (
     <>
       <section className="hero">
-        <h1 className="hero-title">Look up an IP</h1>
+        <h1 className="hero-title">Look up an IP or domain</h1>
         <form className="lookup-form" onSubmit={submitLookup}>
-          <input className="lookup-input" aria-label="IP address" placeholder="8.8.8.8" value={input} onChange={(event) => setInput(event.target.value)} />
+          <input className="lookup-input" aria-label="IP address or domain name" placeholder="8.8.8.8 or google.com" value={input} onChange={(event) => setInput(event.target.value)} />
           <button className="lookup-button" type="submit" aria-label="Look up" aria-busy={isLoading} disabled={isLoading}>
             <span className={isLoading ? "lookup-label-hidden" : undefined}>Look up</span>
             {isLoading && <span className="button-spinner" />}
