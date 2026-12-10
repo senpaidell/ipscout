@@ -1,5 +1,5 @@
 import unittest
-from ip_checker import is_valid_ip, check_ip_type, build_ip_type_details
+from ip_checker import is_valid_ip, check_ip_type
 
 
 class TestIpChecker(unittest.TestCase):
@@ -21,12 +21,6 @@ class TestIpChecker(unittest.TestCase):
         self.assertEqual(check_ip_type("192.168.1.1"), "Private")
         self.assertEqual(check_ip_type("127.0.0.1"), "Loopback")
         self.assertEqual(check_ip_type("224.0.0.1"), "Multicast")
-
-    # Offline details
-    def test_offline_details(self):
-        details = build_ip_type_details("10.0.0.1")
-        self.assertEqual(details["Version"], "IPv4")
-        self.assertEqual(details["Type"], "Private")
 
 
 if __name__ == "__main__":

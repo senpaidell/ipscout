@@ -1,29 +1,32 @@
-const BASE_URL = "/api/ip";
+const OFFLINE_MESSAGE = "Could not reach the IPScout server. Start it with: py server.py";
 
-// Fetch IP
-export async function fetchIpInfo(ip = "") {
-  const url = ip === "" ? BASE_URL : BASE_URL + "?ip=" + encodeURIComponent(ip);
-
+// Fetch from backend
+export async function fetchFromBackend(url) {
   let reply;
   try {
     reply = await fetch(url);
   } catch {
-    throw new Error("Could not reach ipapi.co. Check your connection or try again later.");
+    throw new Error(OFFLINE_MESSAGE);
   }
 
-  if (reply.status === 429) {
-    throw new Error("Daily API limit reached. Try again later.");
+  let jsonData;
+  try {
+    jsonData = await reply.json();
+  } catch {
+    throw new Error(OFFLINE_MESSAGE);
   }
-  if (reply.status === 502) {
-    throw new Error("Could not reach ipapi.co. Try again later.");
-  }
-  if (!reply.ok) {
-    throw new Error("API error (status code " + reply.status + ").");
-  }
-
-  const jsonData = await reply.json();
   if (jsonData.error) {
-    throw new Error("API could not look up this IP: " + jsonData.reason);
+    throw new Error(jsonData.error);
   }
   return jsonData;
+}
+
+// Fetch my IP
+export function fetchMyIp() {
+  return fetchFromBackend("/api/ip");
+}
+
+// Fetch IP or domain
+export function fetchLookup(query) {
+  return fetchFromBackend("/api/lookup?q=" + encodeURIComponent(query));
 }
