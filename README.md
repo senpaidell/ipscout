@@ -59,6 +59,7 @@ Problems come back as `{"error": "..."}` with status 400, and the web app shows 
 | File | Purpose |
 |---|---|
 | `server.py` | Flask app and its three routes |
+| `api/index.py` | Vercel entry point that loads the Flask app |
 | `replies.py` | Builds the JSON replies for IP and domain lookups |
 | `ip_api.py` | Calls ipapi.co and turns network/API problems into error messages |
 | `ip_checker.py` | Checks that an IP is valid and public, using Python's `ipaddress` module |
@@ -94,8 +95,18 @@ The `main` branch is protected, so a pull request can only be merged when both j
 | Python (Mac / Linux) | `python3 -m unittest discover -s tests -v` |
 | Frontend | `cd frontend` then `npm test` |
 
-## Deploying
-The web app needs the Flask backend, so a static host can't run it alone. To put it online, host `server.py` on a Python host (for example Render or PythonAnywhere) and serve the built `frontend/dist` files from the same address, so `/api/...` reaches Flask.
+## Deploying on Vercel
+Vercel builds the React app and runs the Flask backend as a Python function, all under one link.
+- `vercel.json` installs and builds `frontend`, serves `frontend/dist`, and sends every `/api/...` request to the backend.
+- `api/index.py` hands Vercel the Flask `app` from `server.py`. Vercel installs `requirements.txt` for it.
+- On Vercel, `/api/ip` looks up the visitor's IP from the `X-Real-IP` header, not the server's.
+
+To set it up:
+1. Import the repo into Vercel.
+2. In **Settings → Build and Deployment**, leave **Root Directory** empty (the repository root), so Vercel finds `vercel.json`, `api/` and `requirements.txt`.
+3. Deploy.
+
+Every ipapi.co request comes from Vercel's servers, so the free daily limit is shared by all visitors. If results show "Daily API limit reached", try again later.
 
 ## Known limitation
 ipapi.co returns the address your connection uses to reach it: IPv6 if your network supports it, otherwise IPv4. It cannot return both in one request. The version shown in the results tells you which one you got.
