@@ -1,43 +1,34 @@
 # IPScout
 
-**v1.0 prototype.** A Python terminal app and a React web app that show public IP addressing information for network technicians. Built for DEVASC Project Activity 3 (Option 2) using the free [ipapi.co](https://ipapi.co) REST API.
+**v1.0 prototype.** A web app that shows public IP addressing information for network technicians. The React frontend talks to a small Python (Flask) backend, which gets the data from the free [ipapi.co](https://ipapi.co) REST API. Built for DEVASC Project Activity 3 (Option 2).
 
-## Terminal app features
-| Option | What it does |
-|---|---|
-| 1 | Shows this computer's public IP: version, ISP, ASN, city, region, country, postal code, timezone, coordinates |
-| 2 | Looks up the same details for any public IPv4 or IPv6 address |
-| q | Quits the app |
-
-## How to run the terminal app
-Requires Python 3.8 or newer. On Windows use `py`; on Mac/Linux (including the DEVASC VM) use `python3`.
-
-| Step | Windows | Mac / Linux |
-|---|---|---|
-| Install dependencies | `py -m pip install -r requirements.txt` | `python3 -m pip install -r requirements.txt` |
-| Run the app | `py main.py` | `python3 main.py` |
-
-No API key is needed. The free ipapi.co plan allows about 1,000 requests per day.
-
-## React frontend
-The `frontend` folder has a web version built with React and Vite. It doesn't need the Python app running.
-
-The browser never calls ipapi.co directly, because ad blockers and Edge's Tracking Prevention block that domain. It calls the site's own `/api/ip` route instead:
-- **On Vercel:** `api/ip.js` is a serverless function that calls ipapi.co. For "my IP" it looks up the visitor's IP from the `x-real-ip` header, not the server's.
-- **With `npm run dev`:** `vite.config.js` forwards `/api/ip` to ipapi.co.
-
-### Features
+## Features
 | Page | What it does |
 |---|---|
-| Home | Press **Go** to see this computer's public IP details, then **Again** to refresh them |
-| Look Up | Type a public IPv4 or IPv6 address, or click a sample IP, to see its details. **Again** repeats the lookup |
+| Home | Press **Go** to see this computer's public IP details and a map that pinpoints its location. **Again** refreshes them |
+| Look Up | Type a public IPv4 or IPv6 address or a domain name like `google.com`, or click a sample, to see its details and location. **Again** repeats the lookup |
+| Subnet | Type an IPv4 or IPv6 subnet like `192.168.1.0/24` to see its network, netmask, wildcard, broadcast and host range |
+| History | Lists the lookups from this visit, newest first (up to 20). Click one to open its details. **Export CSV** downloads the list; **Clear** empties it |
 
-- Skeleton placeholders show while the page and results load, and the **Look up** button shows a spinner.
-- Invalid and non-public addresses are caught before any API request is sent.
-- The background has moving polka dots and a gradient that breathes up from the footer. Both stop for users with reduced motion turned on.
+- The map uses [Leaflet](https://leafletjs.com) with free [OpenStreetMap](https://www.openstreetmap.org) tiles, so it needs no API key. It flies to the location and drops a pin labelled with the city and country. Hover over it and use the scroll wheel to zoom.
+- Skeleton placeholders show while results load, and the **Look up** button shows a spinner.
+- Errors (invalid input, private IPs, the API's daily limit, the backend not running) show as a short red message.
+- The background has moving polka dots and a gradient that breathes up from the footer. Animations stop for users with reduced motion turned on.
 
-### How to run
-Requires Node.js 18 or newer.
+## How to run
+Requires Python 3.8+ and Node.js 18+. On Windows use `py`; on Mac/Linux use `python3`. Use two terminals.
+
+**Terminal 1, the Python backend** (from the project folder):
+
+```bash
+py -m pip install -r requirements.txt
+```
+
+```bash
+py server.py
+```
+
+**Terminal 2, the web app:**
 
 ```bash
 cd frontend
@@ -51,63 +42,68 @@ npm install
 npm run dev
 ```
 
-Then open the address it prints, usually `http://localhost:5173`.
+Then open the address it prints, usually `http://localhost:5173`. No API key is needed. The free ipapi.co plan allows about 1,000 requests per day.
 
-### How to deploy on Vercel
-1. Import the repo into Vercel.
-2. Set **Root Directory** to `frontend`, so Vercel finds the `api/` folder.
-3. Leave the framework as **Vite** and deploy.
+## Python backend
+`server.py` is a Flask API on `http://127.0.0.1:5000`. During development, `frontend/vite.config.js` forwards every `/api/...` request to it.
 
-On Vercel, every ipapi.co request comes from Vercel's servers, so the free daily limit is shared. If results show "RateLimited", try again later.
+| Route | What it returns |
+|---|---|
+| `/api/ip` | This computer's public IP details |
+| `/api/lookup?q=8.8.8.8` | Details for a public IP |
+| `/api/lookup?q=google.com` | Details for a domain's IP, plus the domain |
+| `/api/subnet?cidr=192.168.1.0/24` | Subnet details |
 
-### Frontend structure
+Problems come back as `{"error": "..."}` with status 400, and the web app shows that message.
+
+| File | Purpose |
+|---|---|
+| `server.py` | Flask app and its three routes |
+| `replies.py` | Builds the JSON replies for IP and domain lookups |
+| `ip_api.py` | Calls ipapi.co and turns network/API problems into error messages |
+| `ip_checker.py` | Checks that an IP is valid and public, using Python's `ipaddress` module |
+| `domain_lookup.py` | Checks a domain name and resolves it to an IP with Python's `socket` module |
+| `subnet_calc.py` | Works out subnet details with Python's `ipaddress` module |
+| `tests/` | Unit tests for every module and route. The API and DNS are mocked, so tests never use the daily API limit |
+
+## Frontend structure
 | Path in `frontend` | Purpose |
 |---|---|
 | `index.html` | Page shell, including the first-load skeleton and background |
 | `public/logo.svg` | IPScout logo and browser tab icon |
-| `src/App.jsx` | Header, active page and footer |
-| `api/ip.js` | Vercel serverless function that calls ipapi.co for the browser |
-| `vite.config.js` | Vite setup, including the `/api/ip` proxy used by `npm run dev` |
-| `src/api/` | `ipApi.js` calls `/api/ip`; `useIpRequest.js` tracks data, error and loading state |
-| `src/utils/` | `ipChecker.js` validates IPs; `ipDetails.js` picks the fields to display |
-| `src/views/` | `MyIpView.jsx` (Home) and `LookUpView.jsx` (Look Up) |
-| `src/components/` | Header, footer, cards, results, skeleton, sample IPs and back-to-top button |
-| `src/styles/` | `tokens.css` holds all design values; the other files hold layout, component, background and skeleton styles |
+| `vite.config.js` | Vite setup, including the proxy that forwards `/api/...` to the Python backend |
+| `src/App.jsx` | Header, active page, history list and footer |
+| `src/api/` | `ipApi.js` calls the backend; `useIpRequest.js` tracks data, error and loading state |
+| `src/utils/` | `ipDetails.js` picks the fields to show and checks coordinates for the map; `history.js` builds history entries; `csvExport.js` builds and downloads the CSV |
+| `src/views/` | `MyIpView.jsx` (Home), `LookUpView.jsx` (Look Up), `SubnetView.jsx` (Subnet) and `HistoryView.jsx` (History) |
+| `src/components/` | Header, footer, cards, results, location map (`IpMap.jsx`), history rows, skeleton, sample IPs and back-to-top button |
+| `src/styles/` | `tokens.css` holds all design values; the other files hold layout, component, background, skeleton, history and map styles |
 
-## Terminal app structure
-| File | Purpose |
+The `.test.js` files next to the code are the Vitest tests.
+
+## Automated testing (CI)
+Every push and pull request runs `.github/workflows/ci.yml` on GitHub Actions. It has two jobs:
+- **Python tests:** installs `requirements.txt` and runs the `unittest` tests in `tests/`.
+- **Frontend tests and build:** runs the Vitest tests in `frontend/src/` and builds the React app.
+
+The `main` branch is protected, so a pull request can only be merged when both jobs pass.
+
+| Tests | Command |
 |---|---|
-| `main.py` | Entry point. Runs the menu loop and handles each option. |
-| `ip_api.py` | Calls ipapi.co and turns network/API problems into error messages. |
-| `ip_checker.py` | Checks that an IP is valid and public before looking it up, using Python's `ipaddress` module. |
-| `display.py` | All terminal output: banner, menu, detail tables, errors. |
-| `colors.py` | ANSI color codes used by `display.py`. |
+| Python (Windows) | `py -m unittest discover -s tests -v` |
+| Python (Mac / Linux) | `python3 -m unittest discover -s tests -v` |
+| Frontend | `cd frontend` then `npm test` |
 
-## How the terminal app works
-1. `main.py` shows the menu and reads the user's choice.
-2. For option 2, `ip_checker.py` first makes sure the IP is valid and public.
-3. `ip_api.fetch_ip_info()` sends a GET request to `https://ipapi.co/json/` (your IP) or `https://ipapi.co/<ip>/json/` (another IP).
-4. It returns a pair: `(json_data, error)`. If `error` is not empty, `display.print_error()` shows it.
-5. Otherwise `display.build_ip_details()` picks the useful fields and `display.print_details()` prints them as aligned rows.
-
-## Terminal app error handling
-| Problem | What the user sees |
-|---|---|
-| No internet / DNS failure | "No internet connection..." |
-| Request takes over 10 seconds | "The request timed out..." |
-| Free daily limit reached (HTTP 429) | "Daily API limit reached..." |
-| Invalid IP typed | "'abc' is not a valid IPv4 or IPv6 address." |
-| Private or reserved IP in option 2 | "192.168.1.1 is a private address. Only public IPs can be looked up." |
-| Ctrl+C | Exits with "Goodbye!" |
+## Deploying
+The web app needs the Flask backend, so a static host can't run it alone. To put it online, host `server.py` on a Python host (for example Render or PythonAnywhere) and serve the built `frontend/dist` files from the same address, so `/api/...` reaches Flask.
 
 ## Known limitation
 ipapi.co returns the address your connection uses to reach it: IPv6 if your network supports it, otherwise IPv4. It cannot return both in one request. The version shown in the results tells you which one you got.
 
 ## How to extend
-- **New field from the API:** add a row in `build_ip_details()` in `display.py`. See the [ipapi.co docs](https://ipapi.co/api/) for available fields.
-- **New menu option:** add a line to `print_menu()` in `display.py`, write a new verb-named function in `main.py`, and add an `elif` in `run_app()`.
-- **New field in the web app:** add a row in `buildIpDetails()` in `frontend/src/utils/ipDetails.js`.
+- **New field from the API:** add a row in `buildIpDetails()` in `frontend/src/utils/ipDetails.js`. See the [ipapi.co docs](https://ipapi.co/api/) for available fields.
+- **New backend route:** add a verb-named function with `@app.route` in `server.py`, and a matching `fetch...` function in `frontend/src/api/ipApi.js`.
 - **New sample IP:** add it to `SAMPLE_IPS` in `frontend/src/components/SampleIps.jsx`.
-- **Colors and sizes in the web app:** change the values in `frontend/src/styles/tokens.css`. The logo's colors are set separately in `frontend/public/logo.svg`.
-- **Code rules:** keep files around 50 lines, give each function one title comment, start function names with a verb (`fetch_`, `print_`, `check_`, `build_`), and show a red error message instead of crashing.
+- **Colors and sizes:** change the values in `frontend/src/styles/tokens.css`. The logo's colors are set separately in `frontend/public/logo.svg`.
+- **Code rules:** keep files around 50 lines, give each function one title comment, start function names with a verb (`fetch_`, `check_`, `build_`), and show a red error message instead of crashing.
 - **Future ideas:** see `BACKLOG.md`.
