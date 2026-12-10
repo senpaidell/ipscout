@@ -75,7 +75,13 @@ ls
 ```
 
 ### Step 3. Install the backend's Python packages (one time only)
-From the `ipscout` folder:
+Go to the `ipscout` folder (skip this if you're already there from Step 2):
+
+```powershell
+cd $HOME\Documents\ipscout
+```
+
+Install the packages:
 
 ```powershell
 py -m pip install -r requirements.txt
@@ -103,7 +109,13 @@ cd ..
 ```
 
 ### Step 5. Start the backend (PowerShell window 1)
-From the `ipscout` folder:
+Go to the `ipscout` folder:
+
+```powershell
+cd $HOME\Documents\ipscout
+```
+
+Start the Python backend:
 
 ```powershell
 py server.py
@@ -139,11 +151,13 @@ Press **Go** on the Home page to see your IP details and map.
 Click each PowerShell window and press **Ctrl + C**. To start again later, repeat Steps 5 to 7 (Steps 1 to 4 are one time only).
 
 ### Step 9. Run the tests (optional)
-Backend tests, from the `ipscout` folder:
+Backend tests. Go to the `ipscout` folder:
 
 ```powershell
 cd $HOME\Documents\ipscout
 ```
+
+Run the Python tests:
 
 ```powershell
 py -m unittest discover -s tests -v
