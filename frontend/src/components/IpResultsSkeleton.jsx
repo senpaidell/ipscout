@@ -20,6 +20,7 @@ export default function IpResultsSkeleton() {
           <SkeletonCard key={index} />
         ))}
       </div>
+      <span className="skeleton ip-map-skeleton" />
     </section>
   );
 }

@@ -1,5 +1,6 @@
 import FeatureCard from "./FeatureCard.jsx";
-import { buildIpDetails } from "../utils/ipDetails.js";
+import IpMap from "./IpMap.jsx";
+import { buildIpDetails, buildPlaceLabel, hasCoordinates } from "../utils/ipDetails.js";
 
 // IP results
 export default function IpResults({ data, onAgain }) {
@@ -11,6 +12,7 @@ export default function IpResults({ data, onAgain }) {
           <FeatureCard key={detail.label} title={detail.label} body={detail.value} />
         ))}
       </div>
+      {hasCoordinates(data) && <IpMap latitude={data.latitude} longitude={data.longitude} label={buildPlaceLabel(data)} />}
       <button className="action-pill" onClick={onAgain}>Again</button>
     </section>
   );
