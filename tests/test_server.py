@@ -15,6 +15,13 @@ class TestServer(unittest.TestCase):
         reply = self.client.get("/api/ip")
         self.assertEqual(reply.status_code, 200)
         self.assertEqual(reply.get_json()["city"], "Mountain View")
+        mock_fetch.assert_called_with()
+
+    # Visitor IP on Vercel
+    @patch("server.fetch_ip_info", return_value=({"ip": "203.0.113.5"}, ""))
+    def test_visitor_ip(self, mock_fetch):
+        self.client.get("/api/ip", headers={"X-Real-IP": "203.0.113.5"})
+        mock_fetch.assert_called_with("203.0.113.5")
 
     # IP lookup
     @patch("replies.fetch_ip_info", return_value=({"ip": "8.8.8.8"}, ""))
