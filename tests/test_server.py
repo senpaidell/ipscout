@@ -48,6 +48,13 @@ class TestServer(unittest.TestCase):
         self.assertEqual(reply.status_code, 400)
         self.assertIn("limit", reply.get_json()["error"])
 
+    # Subnet
+    def test_subnet(self):
+        details = self.client.get("/api/subnet?cidr=192.168.1.0/24").get_json()
+        self.assertEqual(list(details.keys())[0], "Network")
+        self.assertEqual(details["Usable Hosts"], "254")
+        self.assertEqual(self.client.get("/api/subnet?cidr=abc").status_code, 400)
+
 
 if __name__ == "__main__":
     unittest.main()
