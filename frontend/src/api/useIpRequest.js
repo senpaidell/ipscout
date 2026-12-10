@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { fetchIpInfo } from "./ipApi.js";
+import { fetchLookup, fetchMyIp } from "./ipApi.js";
 
 // IP request
 export function useIpRequest() {
@@ -7,24 +7,29 @@ export function useIpRequest() {
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
 
-  // Load IP
-  async function loadIp(ip = "") {
+  // Run request
+  async function runRequest(getData) {
     setData(null);
     setError("");
     setIsLoading(true);
     try {
-      setData(await fetchIpInfo(ip));
+      const jsonData = await getData();
+      setData(jsonData);
     } catch (err) {
       setError(err.message);
     }
     setIsLoading(false);
   }
 
-  // Show error
-  function showError(message) {
-    setData(null);
-    setError(message);
+  // Load my IP
+  function loadMyIp() {
+    return runRequest(fetchMyIp);
   }
 
-  return { data, error, isLoading, loadIp, showError };
+  // Load IP or domain
+  function loadLookup(query) {
+    return runRequest(() => fetchLookup(query));
+  }
+
+  return { data, error, isLoading, loadMyIp, loadLookup };
 }
