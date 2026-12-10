@@ -1,6 +1,6 @@
 # IPScout
 
-**v1.0 prototype.** A web app that shows public IP addressing information for network technicians. The React frontend talks to a small Python (Flask) backend, which gets the data from the free [ipapi.co](https://ipapi.co) REST API. Built for DEVASC Project Activity 3 (Option 2).
+**v1.0 prototype.** A web app that shows public IP addressing information for network technicians. The React frontend talks to a small Python (Flask) backend, which gets the data from the free [ipapi.co](https://ipapi.co) REST API.
 
 ## Features
 | Page | What it does |
