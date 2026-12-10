@@ -12,6 +12,9 @@ app.json.sort_keys = False
 # My IP route
 @app.route("/api/ip")
 def get_my_ip():
+    visitor_ip = request.headers.get("X-Real-IP", "").strip()
+    if is_valid_ip(visitor_ip):
+        return build_reply(*fetch_ip_info(visitor_ip))
     return build_reply(*fetch_ip_info())
 
 
