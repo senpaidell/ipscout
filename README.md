@@ -14,93 +14,178 @@
 
 ## Install and run (step by step)
 
-### Step 1. Install the tools (one time only)
-| Tool | Version | Download | Check it worked |
-|---|---|---|---|
-| Git | any | [git-scm.com](https://git-scm.com/downloads) | `git --version` |
-| Python | 3.10 or newer | [python.org](https://www.python.org/downloads/) (on Windows, tick **Add python.exe to PATH**) | `py --version` (Windows) or `python3 --version` (Mac/Linux) |
-| Node.js | 18 or newer (LTS) | [nodejs.org](https://nodejs.org) | `node --version` |
+Every command below is for **Windows PowerShell**. Type or paste one command at a time and press **Enter**.
 
-> **Windows vs Mac/Linux:** this guide uses `py` for Python. On Mac or Linux, type `python3` instead.
+> **How to open PowerShell:** press the **Windows key**, type `PowerShell`, and click **Windows PowerShell**. In VS Code you can use **Terminal → New Terminal** instead.
+
+### Step 1. Install the tools (one time only)
+| Tool | Version | Download |
+|---|---|---|
+| Git | any | [git-scm.com](https://git-scm.com/downloads) |
+| Python | 3.10 or newer | [python.org](https://www.python.org/downloads/) (tick **Add python.exe to PATH** during setup) |
+| Node.js | 18 or newer (LTS) | [nodejs.org](https://nodejs.org) |
+
+After installing, **close and reopen PowerShell**, then check each one. Each command should print a version number:
+
+```powershell
+git --version
+```
+
+```powershell
+py --version
+```
+
+```powershell
+node --version
+```
+
+```powershell
+npm --version
+```
+
+If `npm --version` says *running scripts is disabled on this system*, allow it once for your account, then try again:
+
+```powershell
+Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
+```
 
 ### Step 2. Download the project
-Open a terminal (on Windows: **PowerShell** or the VS Code terminal) and run:
+Go to the folder where you want the project (this example uses your Documents folder):
 
-```bash
+```powershell
+cd $HOME\Documents
+```
+
+Download it from GitHub:
+
+```powershell
 git clone https://github.com/senpaidell/ipscout.git
 ```
 
-```bash
+Go into the project folder:
+
+```powershell
 cd ipscout
+```
+
+Check you're in the right place. You should see `server.py`, `requirements.txt` and a `frontend` folder:
+
+```powershell
+ls
 ```
 
 ### Step 3. Install the backend's Python packages (one time only)
 From the `ipscout` folder:
 
-```bash
+```powershell
 py -m pip install -r requirements.txt
 ```
 
 This installs `flask` (the web server) and `requests` (for calling ipapi.co).
 
 ### Step 4. Install the frontend's packages (one time only)
+Go into the `frontend` folder:
 
-```bash
+```powershell
 cd frontend
 ```
 
-```bash
+Install the packages (this can take a minute):
+
+```powershell
 npm install
 ```
 
-```bash
+Go back to the `ipscout` folder:
+
+```powershell
 cd ..
 ```
 
-### Step 5. Start the backend (terminal 1)
+### Step 5. Start the backend (PowerShell window 1)
 From the `ipscout` folder:
 
-```bash
+```powershell
 py server.py
 ```
 
-Leave this terminal open. It should say `Running on http://127.0.0.1:5000`.
+It should say `Running on http://127.0.0.1:5000`. **Leave this window open.**
 
-### Step 6. Start the frontend (terminal 2)
-Open a **second** terminal in the `ipscout` folder, then:
+### Step 6. Start the frontend (PowerShell window 2)
+Open a **second** PowerShell window, then go to the project's `frontend` folder:
 
-```bash
-cd frontend
+```powershell
+cd $HOME\Documents\ipscout\frontend
 ```
 
-```bash
+Start the web app:
+
+```powershell
 npm run dev
 ```
 
+It should say `Local: http://localhost:5173/`. **Leave this window open too.**
+
 ### Step 7. Open the app
-Go to **http://localhost:5173** in your browser and press **Go**.
+Open **http://localhost:5173** in your browser, or run this in any PowerShell window:
 
-To stop either server, click its terminal and press **Ctrl + C**.
+```powershell
+Start-Process http://localhost:5173
+```
 
-### Step 8. Run the tests (optional)
-From the `ipscout` folder:
+Press **Go** on the Home page to see your IP details and map.
 
-```bash
+### Step 8. Stop the app
+Click each PowerShell window and press **Ctrl + C**. To start again later, repeat Steps 5 to 7 (Steps 1 to 4 are one time only).
+
+### Step 9. Run the tests (optional)
+Backend tests, from the `ipscout` folder:
+
+```powershell
+cd $HOME\Documents\ipscout
+```
+
+```powershell
 py -m unittest discover -s tests -v
 ```
 
-```bash
-cd frontend && npm test
+Frontend tests:
+
+```powershell
+cd $HOME\Documents\ipscout\frontend
 ```
+
+```powershell
+npm test
+```
+
+### Step 10. Get the latest changes from GitHub
+When teammates push new work, update your copy from the `ipscout` folder:
+
+```powershell
+cd $HOME\Documents\ipscout
+```
+
+```powershell
+git checkout main
+```
+
+```powershell
+git pull
+```
+
+If `requirements.txt` or `frontend/package.json` changed, run Steps 3 and 4 again.
 
 ### If something goes wrong
 | Problem | Fix |
 |---|---|
-| `py` or `python` is not recognized | Reinstall Python and tick **Add python.exe to PATH** |
-| `npm` is not recognized | Install Node.js, then close and reopen the terminal |
-| The app says "Could not reach the IPScout server" | The backend isn't running. Do Step 5 |
+| `py`, `git` or `node` is not recognized | Install it (Step 1), then close and reopen PowerShell. For Python, reinstall and tick **Add python.exe to PATH** |
+| `npm` says *running scripts is disabled* | Run `Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned`, then try again |
+| `cd` says *cannot find path* | You're in a different folder. Run `cd $HOME\Documents\ipscout` (or wherever you cloned it) |
+| `can't open file 'server.py'` | You're not in the `ipscout` folder. Run `cd $HOME\Documents\ipscout` first |
+| The app says "Could not reach the IPScout server" | The backend isn't running. Do Step 5 in its own window |
 | "Daily API limit reached" | ipapi.co's free plan allows about 1,000 lookups a day. Try again later |
-| Port 5173 or 5000 is already in use | Another copy is already running. Close the other terminal, or use that one |
+| Port 5000 or 5173 is already in use | Another copy is already running. Find it with `Get-NetTCPConnection -LocalPort 5000` (or `5173`), close that window, or press **Ctrl + C** in it |
 
 ---
 
