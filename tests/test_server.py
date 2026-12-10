@@ -28,10 +28,18 @@ class TestServer(unittest.TestCase):
         self.assertEqual(reply.status_code, 400)
         self.assertIn("not a public address", reply.get_json()["error"])
 
+    # Domain lookup
+    @patch("replies.fetch_domain_ip", return_value=("140.82.112.4", ""))
+    @patch("replies.fetch_ip_info", return_value=({"ip": "140.82.112.4"}, ""))
+    def test_domain_lookup(self, mock_fetch, mock_resolve):
+        reply = self.client.get("/api/lookup?q=GitHub.com")
+        self.assertEqual(reply.get_json()["domain"], "github.com")
+        mock_fetch.assert_called_with("140.82.112.4")
+
     # Bad input
     def test_bad_lookup(self):
         reply = self.client.get("/api/lookup?q=notadomain")
-        self.assertIn("not a valid IPv4 or IPv6 address", reply.get_json()["error"])
+        self.assertIn("not a valid IP address or domain name", reply.get_json()["error"])
 
     # API error
     @patch("server.fetch_ip_info", return_value=(None, "Daily API limit reached. Try again later."))
